@@ -12,7 +12,7 @@ from sentence_transformers import SentenceTransformer
 
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_DATA_PATH = ROOT / "jogos_nlp_completo.csv"
+DEFAULT_DATA_PATH = ROOT / "jogos_nlp_completo_1000.csv"
 DEFAULT_MODEL_NAME = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 
 
