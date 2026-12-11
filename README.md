@@ -97,30 +97,38 @@ Ao abrir os notebooks (`.ipynb`) no VS Code ou Jupyter Lab, selecione o kernel *
 
 ---
 
-## Aplicação web base: GameMatch
+## Aplicação web (Unidade 4): GameMatch
 
-A aplicação usa o catálogo já presente em `jogos_nlp_completo.csv`. O índice semântico é criado localmente com o modelo multilíngue `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`; os textos e metadados originais do catálogo são mantidos, sem um mapa manual de termos.
+**Autores:** Gabriel Ribas Cestari e Thomas Augusto Haskel  
+**Aplicação online:** https://gamematch-pln.streamlit.app/  
+**Documentação completa, quadro de técnicas e avaliação crítica:** [`unidade4/README.md`](unidade4/README.md)
+
+A aplicação web (`unidade4/app.py`, Modalidade B) usa o catálogo expandido presente em `unidade4/jogos_nlp_completo_1000.csv` (**1.000 jogos** do Backloggd; recorte anterior de 198 jogos mantido em `unidade4/jogos_nlp_completo_200.csv`). O índice semântico é criado localmente com o modelo multilíngue `sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2`; os textos e metadados originais do catálogo são mantidos, sem tradução manual.
 
 ### Executar
 
 ```bash
+cd unidade4
 pip install -r requirements.txt
 streamlit run app.py
 ```
 
-Na primeira execução, o modelo de embeddings é baixado e os vetores são armazenados em `.cache/`. A busca continua disponível sem uma chave de API: nesse modo, os jogos são apresentados pela ordem de similaridade.
+Na primeira execução, o modelo de embeddings é baixado e os vetores são armazenados em `unidade4/.cache/`. A busca continua disponível sem chave de API: nesse modo, os jogos são apresentados com explicação fundamentada por decomposição vetorial e trecho-evidência da sinopse.
 
-Para habilitar as explicações do agente com Gemini, configure `GOOGLE_API_KEY` antes de iniciar o Streamlit. No PowerShell:
+Para habilitar as explicações do agente com **Google Gemini** (`gemini-3.1-flash-lite`), informe uma chave `GOOGLE_API_KEY` diretamente na barra lateral da interface web (opcional) ou configure a variável de ambiente antes de iniciar o Streamlit. No PowerShell:
 
 ```powershell
+cd unidade4
 $env:GOOGLE_API_KEY = "sua-chave"
 streamlit run app.py
 ```
 
-O agente recebe somente os jogos recuperados, produz explicações em JSON e tem seus IDs validados pela aplicação. Se a chave não estiver configurada ou a resposta não passar pela validação, a interface mantém os resultados da busca semântica.
+O agente recebe somente os jogos recuperados pelo RAG, produz explicações analíticas em JSON (`reason`, `match_points` e `tradeoffs`) e tem seus IDs validados pela aplicação. Se a chave não estiver configurada ou a resposta não passar pela validação, a interface mantém o fallback local fundamentado.
 
-### Arquivos da aplicação
+### Arquivos da aplicação (`unidade4/`)
 
-- `app.py`: interface Streamlit, filtros e histórico curto da sessão.
-- `rag_engine.py`: leitura do CSV, geração/cache de embeddings e busca semântica.
-- `recommendation_agent.py`: agente com contexto do RAG, validação de saída e fallback local.
+- `unidade4/app.py`: interface Streamlit com filtros, exemplos clicáveis, chave API opcional, metodologia, quadro de técnicas e avaliação crítica.
+- `unidade4/rag_engine.py`: leitura do CSV, geração/cache de embeddings, busca semântica e extração de evidências por campo e sentença.
+- `unidade4/recommendation_agent.py`: agente com contexto do RAG, validação de saída JSON e fallback local fundamentado.
+- `unidade4/jogos_nlp_completo_1000.csv`: base principal com 1.000 jogos do Backloggd.
+- `unidade4/README.md`: documentação detalhada da Unidade 4 (Mostra Virtual de PLN).

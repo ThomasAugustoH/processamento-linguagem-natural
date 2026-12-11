@@ -54,7 +54,7 @@ class GameCatalog:
     ) -> None:
         self.data_path = Path(data_path)
         self.model_name = model_name
-        self.data = pd.read_csv(self.data_path)
+        self.data = pd.read_csv(self.data_path, encoding="utf-8-sig")
 
         if "Nome" not in self.data.columns or "Descricao" not in self.data.columns:
             raise ValueError("O CSV precisa conter as colunas 'Nome' e 'Descricao'.")
@@ -213,7 +213,8 @@ class GameCatalog:
         pool_size = len(all_matches)
         pool_median = float(np.median([game["similarity"] for game in all_matches]))
         top_similarity = float(top_matches[0]["similarity"])
-        catalog_mean_rating = float(self.data["Nota Média"].mean())
+        rated = self.data.loc[self.data["Nota Média"] > 0, "Nota Média"]
+        catalog_mean_rating = float(rated.mean()) if not rated.empty else 0.0
         query_terms = _significant_terms(query)
 
         texts_to_encode: list[str] = []
@@ -294,6 +295,7 @@ class GameCatalog:
                     **game,
                     "rank": rank,
                     "pool_size": pool_size,
+                    "catalog_size": len(self.data),
                     "pool_median_similarity": pool_median,
                     "delta_from_median": float(game["similarity"] - pool_median),
                     "delta_from_first": float(top_similarity - game["similarity"]),

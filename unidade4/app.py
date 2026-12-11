@@ -321,12 +321,16 @@ with tab_search:
 
 with tab_methodology:
     st.subheader("Problema, Dados e Continuidade do Projeto")
+    rated_series = catalog.data.loc[catalog.data["Nota Média"] > 0, "Nota Média"]
+    rating_min = float(rated_series.min()) if not rated_series.empty else 0.0
+    rating_max = float(rated_series.max()) if not rated_series.empty else 0.0
+    rating_mean = float(rated_series.mean()) if not rated_series.empty else 0.0
     st.markdown(
         f"""
-O **GameMatch** dá continuidade ao projeto iniciado na Unidade 1 (coleta e pré-processamento do catálogo do **Backloggd**) e aprofundado na Unidade 3 (clusterização com TF-IDF/K-Means, busca comparativa com BoW, TF-IDF, Word2Vec e `all-MiniLM-L6-v2`, e classificação multirrótulo de gêneros).
+O **GameMatch** dá continuidade ao projeto iniciado na Unidade 1 (coleta e pré-processamento do catálogo do **Backloggd**) e aprofundado na Unidade 3 (clusterização com TF-IDF/K-Means, busca comparativa com BoW, TF-IDF, Word2Vec e `all-MiniLM-L6-v2`, e classificação multirrótulo de gêneros sobre 198 jogos). Atendendo diretamente a um dos próximos passos levantados na Unidade 3, o catálogo foi expandido em mais de 5× nesta entrega final.
 
 - **Problema investigado:** buscadores lexicais tradicionais dependem de coincidência exata de palavras e falham quando o usuário descreve a experiência em outro idioma (português sobre sinopses em inglês) ou por termos semânticos que não aparecem literalmente na descrição.
-- **Base de dados (`jogos_nlp_completo.csv`):** **{len(catalog.data)} jogos** coletados do Backloggd, abrangendo lançamentos de **{catalog.min_year} a {catalog.max_year}**, **{len(catalog.genres)} tags/gêneros**, **{len(catalog.platforms)} plataformas** e nota média de **{catalog.data['Nota Média'].mean():.2f}/5** (intervalo {catalog.data['Nota Média'].min():.1f}–{catalog.data['Nota Média'].max():.1f}). Os textos originais em inglês e metadados são preservados integralmente, sem tradução manual.
+- **Base de dados (`{catalog.data_path.name}`):** **{len(catalog.data)} jogos** coletados do Backloggd (versão anterior de 198 jogos preservada em `jogos_nlp_completo_200.csv`), abrangendo lançamentos de **{catalog.min_year} a {catalog.max_year}**, **{len(catalog.genres)} tags/gêneros**, **{len(catalog.platforms)} plataformas** e nota média de **{rating_mean:.2f}/5** entre os {len(rated_series)} títulos avaliados (intervalo {rating_min:.1f}–{rating_max:.1f}). Os textos originais em inglês e metadados são preservados integralmente, sem tradução manual.
         """.strip()
     )
 
@@ -367,35 +371,35 @@ O **GameMatch** dá continuidade ao projeto iniciado na Unidade 1 (coleta e pré
 
 
 with tab_evaluation:
-    st.subheader("Exemplos Verificados de Entradas e Saídas (Catálogo de 198 Jogos)")
+    st.subheader("Exemplos Verificados de Entradas e Saídas (Catálogo de 1.000 Jogos)")
     st.markdown(
         """
-As consultas abaixo foram executadas diretamente sobre o índice local (`paraphrase-multilingual-MiniLM-L12-v2`, 198 jogos, sem filtros adicionais) para verificar o comportamento bilíngue (PT/EN) da recuperação semântica:
+As consultas abaixo foram executadas diretamente sobre o índice local (`paraphrase-multilingual-MiniLM-L12-v2`, 1.000 jogos, sem filtros adicionais) para verificar o comportamento bilíngue (PT/EN) da recuperação semântica:
 
 | Consulta de entrada | Top-3 recuperado (similaridade de cosseno) | Análise qualitativa |
 | :--- | :--- | :--- |
-| `Combate medieval difícil estilo souls` | 1. **Dark Souls** (0,399) · 2. **The Elder Scrolls V: Skyrim** (0,386) · 3. **Red Dead Redemption** (0,380) | A consulta em português encontrou *Dark Souls* em 1º e *Skyrim* em 2º mesmo com sinopses em inglês; o 3º item (*Red Dead*) evidencia queda de especificidade na cauda. |
-| `Plataforma 2D desafiador indie` | 1. **Journey** (0,458) · 2. **Hollow Knight** (0,453) · 3. **Inside** (0,451) | Os 3 jogos possuem as tags `Indie` e `Platform`; *Hollow Knight* e *Inside* aderem bem ao estilo 2D, enquanto *Journey* é 3D (mostrando que o termo "2D" tem pouco peso frente a "indie/plataforma"). |
-| `jogo de corrida divertido com amigos` | 1. **Fall Guys** (0,447) · 2. **Mario Kart 8 Deluxe** (0,430) · 3. **Among Us** (0,383) | Capturou tanto o eixo *corrida* (*Fall Guys*, *Mario Kart 8 Deluxe*) quanto o eixo *divertido com amigos* (*Among Us*), sem depender da palavra "racing". |
-| `Jogo de terror psicológico com atmosfera sombria` | 1. **Dead by Daylight** (0,553) · 2. **Outlast** (0,518) · 3. **Half-Life 2** (0,500) | Recuperou dois títulos de horror (*Dead by Daylight* e *Outlast*), mas trouxe *Half-Life 2* em 3º pela atmosfera sombria e pela baixa quantidade de jogos puramente de terror na base. |
-| `A story-rich open-world RPG with exploration` | 1. **Bloodborne** (0,627) · 2. **Borderlands 2** (0,616) · 3. **Inside** (0,608) | Recuperou RPGs em 1º e 2º (*Bloodborne*, *Borderlands 2*), porém *Inside* (3º) não é RPG de mundo aberto — resultado parcialmente ruidoso que ilustra a sensibilidade a descrições curtas. |
+| `Jogo de terror psicológico com atmosfera sombria` | 1. **The Evil Within** (0,634) · 2. **Five Nights at Freddy's 4** (0,556) · 3. **Dead by Daylight** (0,553) | Evolução direta sobre a base de 198 jogos (que trazia *Half-Life 2* em 3º): com 1.000 títulos, todos os 3 resultados são jogos de horror com forte aderência atmosférica. |
+| `A story-rich open-world RPG with exploration` | 1. **Omori** (0,661) · 2. **Dragon's Dogma: Dark Arisen** (0,635) · 3. **Bloodborne** (0,627) | Todos os 3 resultados são `Adventure, RPG` (eliminando *Inside*, que aparecia na base de 198 jogos); *Dragon's Dogma* e *Bloodborne* entregam exploração/ação, enquanto *Omori* se destaca pela narrativa (*story-rich*). |
+| `Combate medieval difícil estilo souls` | 1. **Bloodstained: Ritual of the Night** (0,552) · 2. **Kingdom Come: Deliverance II** (0,466) · 3. **Hellblade: Senua's Sacrifice** (0,465) | Elevou os scores e trouxe combate medieval/sombrio (*Kingdom Come II* e *Hellblade*), mas tirou o próprio *Dark Souls* do Top-3 — ilustrando a sensibilidade dos embeddings ao detalhamento das sinopses. |
+| `Plataforma 2D desafiador indie` | 1. **Geometry Dash** (0,490) · 2. **Deltarune** (0,460) · 3. **Journey** (0,458) | *Geometry Dash* acerta em cheio plataforma 2D indie desafiador; porém *Deltarune* (RPG 2D indie) e *Journey* (3D) mostram que o sinal de "indie" compete com a restrição estrita de plataforma 2D. |
+| `jogo de corrida divertido com amigos` | 1. **SpeedRunners** (0,537) · 2. **Golf With Your Friends** (0,522) · 3. **Happy Wheels** (0,477) | Recuperou *SpeedRunners* (corrida competitiva multiplayer) em 1º e capturou o eixo social (*Golf With Your Friends*), demonstrando boa compreensão cross-língua PT→EN. |
         """.strip()
     )
 
     st.subheader("Comparação com a Unidade 3 — Consulta `racing` (Top-5)")
     st.markdown(
         """
-Na Unidade 3, avaliamos a consulta `"racing"` com BoW, TF-IDF, Word2Vec e `all-MiniLM-L6-v2` (apenas descrição). Abaixo, comparamos com a arquitetura atual da Unidade 4 (`paraphrase-multilingual-MiniLM-L12-v2` + metadados estruturados):
+Na Unidade 3, avaliamos a consulta `"racing"` sobre 198 jogos com BoW, TF-IDF, Word2Vec e `all-MiniLM-L6-v2` (apenas descrição). Abaixo, comparamos com a arquitetura da Unidade 4 (`paraphrase-multilingual-MiniLM-L12-v2` + metadados estruturados) na base anterior (198 jogos) e na base expandida (1.000 jogos):
 
-| Posição | Unidade 3 — TF-IDF (descrição) | Unidade 3 — `all-MiniLM-L6-v2` (descrição) | Unidade 4 — `paraphrase-multilingual-MiniLM-L12-v2` (texto + metadados) |
-| :---: | :--- | :--- | :--- |
-| **1º** | Mario Kart Wii (0,257; Racing) | Mario Kart DS (0,403; Racing) | Fall Guys (0,411; Indie, Platform, **Racing**) |
-| **2º** | Mario Kart DS (0,208; Racing) | Mario Kart Wii (0,345; Racing) | Mario Kart DS (0,389; Arcade, **Racing**) |
-| **3º** | Fortnite (0,170; Shooter — falso positivo) | Rocket League (0,325; Racing) | Mario Kart 8 Deluxe (0,349; Arcade, **Racing**) |
-| **4º** | GTA V (0,143; Adventure) | Fall Guys (0,279; Racing) | Mario Kart Wii (0,335; **Racing**) |
-| **5º** | Rocket League (0,139; Racing) | GTA V (0,276; Adventure) | Battlefield 1 (0,332; Shooter — falso positivo) |
+| Posição | Unidade 3 — TF-IDF (198 jogos) | Unidade 3 — `all-MiniLM-L6-v2` (198 jogos) | Unidade 4 — Multilíngue (198 jogos) | Unidade 4 — Multilíngue (**1.000 jogos**) |
+| :---: | :--- | :--- | :--- | :--- |
+| **1º** | Mario Kart Wii (0,257; Racing) | Mario Kart DS (0,403; Racing) | Fall Guys (0,411; **Racing**) | Crash Team Racing (0,576; **Racing**) |
+| **2º** | Mario Kart DS (0,208; Racing) | Mario Kart Wii (0,345; Racing) | Mario Kart DS (0,389; **Racing**) | Need for Speed: Heat (0,551; **Racing**) |
+| **3º** | Fortnite (0,170; Shooter) | Rocket League (0,325; Racing) | Mario Kart 8 Deluxe (0,349; **Racing**) | Need for Speed: Most Wanted 2012 (0,511; **Racing**) |
+| **4º** | GTA V (0,143; Adventure) | Fall Guys (0,279; Racing) | Mario Kart Wii (0,335; **Racing**) | Need for Speed: Underground 2 (0,497; **Racing**) |
+| **5º** | Rocket League (0,139; Racing) | GTA V (0,276; Adventure) | Battlefield 1 (0,332; Shooter) | Need for Speed: Most Wanted 2005 (0,497; **Racing**) |
 
-**O que melhorou e o que não melhorou:** a Unidade 4 eliminou o falso positivo lexical *Fortnite* (presente em BoW/TF-IDF/Word2Vec por citar "Rocket Racing") e colocou **4/4 títulos com a tag `Racing` nas 4 primeiras posições** (incluindo *Mario Kart 8 Deluxe*, ausente no Top-5 do MiniLM da Unidade 3), além de viabilizar consultas em português. Em contrapartida, *Rocket League* saiu do Top-5 e o 5º lugar trouxe *Battlefield 1* (ruído), mostrando que a inclusão de múltiplos campos no embedding pode diluir sinais específicos quando há poucos jogos da categoria no catálogo.
+**O que melhorou e o que merece atenção:** com a expansão para 1.000 jogos, a consulta `racing` atingiu **5/5 jogos puros de corrida (100% de precisão no Top-5)**, eliminando tanto o falso positivo lexical *Fortnite* (Unidade 3) quanto os ruídos de cauda *GTA V* e *Battlefield 1* (que ocorriam na base de 198 jogos). Por outro lado, o Top-5 evidenciou uma característica real do Backloggd: **remakes e relançamentos** (como *Need for Speed: Most Wanted* de 2005 e 2012) aparecem como entradas separadas no catálogo e podem ocupar mais de uma posição no ranking.
         """.strip()
     )
 
@@ -403,25 +407,25 @@ Na Unidade 3, avaliamos a consulta `"racing"` com BoW, TF-IDF, Word2Vec e `all-M
     st.markdown(
         """
 1. **Em que medida os objetivos inicialmente propostos foram alcançados?**  
-   Foram alcançados em nível de protótipo funcional: a base coletada na Unidade 1 (198 jogos do Backloggd) foi transformada em um recomendador interativo com busca semântica bilíngue, filtros estruturados e explicações fundamentadas por LLM, superando o bloqueio de API (erro 401 no Jev) ocorrido na Unidade 3.
+   Foram plenamente alcançados em nível de aplicação funcional: além de transformar o projeto da Unidade 1 em um recomendador web interativo com busca semântica bilíngue, filtros estruturados e agente RAG/LLM validado (superando o erro 401 da API Jev da Unidade 3), a base foi expandida de **198 para 1.000 jogos** do Backloggd, elevando a cobertura e a precisão em categorias que antes sofriam com escassez de títulos.
 
 2. **Quais técnicas apresentaram resultados mais adequados ao problema investigado?**  
-   Os **embeddings densos multilíngues** (`paraphrase-multilingual-MiniLM-L12-v2`) combinados com **filtros estruturados** foram a técnica mais eficaz para o problema de recomendação, pois capturam sinonímia e consultas em português sem exigir tradução manual, enquanto os filtros garantem precisão rígida em plataforma, gênero, nota e ano.
+   Os **embeddings densos multilíngues** (`paraphrase-multilingual-MiniLM-L12-v2`) combinados com **filtros estruturados** e **decomposição vetorial por campo/sentença** foram a abordagem mais adequada: resolvem sinonímia e consultas PT→EN sem tradução manual, garantem precisão determinística em plataforma/gênero/nota/ano e tornam transparente qual campo e trecho da sinopse motivaram cada escolha.
 
 3. **As técnicas avançadas e os LLMs trouxeram melhorias ou novas possibilidades? Quais?**  
-   Sim: (i) busca cross-língua PT→EN; (ii) explicações personalizadas conectando a intenção da consulta aos atributos reais do jogo; (iii) continuidade conversacional nos últimos 3 turnos; e (iv) saída JSON validada com *grounding* estrito, impedindo que o LLM invente jogos ou notas inexistentes no catálogo.
+   Sim: (i) busca cross-língua PT→EN; (ii) explicações analíticas personalizadas (`reason`, `match_points` e `tradeoffs`) conectando a consulta aos atributos reais do jogo; (iii) continuidade conversacional nos últimos 3 turnos; e (iv) saída JSON validada com *grounding* estrito, impedindo que o LLM invente jogos ou notas inexistentes no catálogo.
 
 4. **Quais são as principais limitações técnicas e metodológicas?**  
-   - **Tamanho reduzido do catálogo (198 jogos):** em nichos específicos (ex.: terror psicológico ou corrida pura), há poucos títulos aderentes, gerando falsos positivos nas posições finais do Top-k.  
-   - **Viés de sinopses curtas e descritivas:** descrições promocionais variam em tamanho e nem sempre explicitam mecânicas (como "2D" ou "mundo aberto").  
-   - **Dependência externa para o modo agente:** o modo com explicações em linguagem natural exige `GOOGLE_API_KEY` ativa e está sujeito a latência e limites de cota da API.  
+   - **Edições múltiplas e remakes no Backloggd:** na base de 1.000 jogos existem ~30 títulos com versões distintas (ex.: *Need for Speed: Most Wanted* 2005/2012, *Dead Space* 2008/2023), que podem concorrer por vagas próximas no Top-k.  
+   - **Sensibilidade ao estilo e tamanho das sinopses:** descrições promocionais variam em detalhamento e podem favorecer jogos com sinopses mais ricas em detrimento de clássicos com sinopses curtas (como *Dark Souls* fora do Top-3 na consulta de combate medieval).  
+   - **Dependência externa para o modo agente:** explicações sintetizadas por LLM exigem `GOOGLE_API_KEY` ativa e estão sujeitas a latência e limites de cota da API.  
    - **Ausência de benchmark anotado com relevância humana:** a avaliação permanece qualitativa e comparativa sobre consultas selecionadas.
 
 5. **Como a qualidade dos resultados foi verificada?**  
-   Por meio de: (i) comparação controlada com a consulta `"racing"` da Unidade 3; (ii) bateria de consultas bilíngues (português e inglês) inspecionando aderência de tags, descrição e posição no ranking (tabela acima); e (iii) testes determinísticos da validação de schema/IDs e do fallback automático do agente quando a API está ausente ou retorna JSON inválido.
+   Por meio de: (i) comparação controlada em 3 estágios na consulta `"racing"` (Unidade 3 198 jogos → Unidade 4 198 jogos → Unidade 4 1.000 jogos, subindo de 3/5–4/5 para 5/5 títulos de corrida); (ii) bateria de consultas bilíngues inspecionando aderência de tags, decomposição vetorial por campo e sentença-evidência; e (iii) testes automatizados da validação de schema/IDs, rejeição de IDs alucinados, fallback local e carregamento da interface via `streamlit.testing.v1.AppTest`.
 
 6. **Quais aprimoramentos poderiam ser realizados futuramente?**  
-   Ampliar a coleta do Backloggd para milhares de jogos; incorporar **resenhas de jogadores** (viabilizando análise de sentimento e busca por percepção de dificuldade/qualidade); adotar **busca híbrida (BM25 + embeddings com Reciprocal Rank Fusion)** e re-ranking por cross-encoder; e construir um conjunto de validação com julgamentos de relevância para medir `Precision@k` e `nDCG@k`.
+   Deduplicar/agrupar remakes e relançamentos por franquia/obra; incorporar **resenhas de jogadores** (viabilizando análise de sentimento e busca por percepção de dificuldade/qualidade); adotar **busca híbrida (BM25 + embeddings com Reciprocal Rank Fusion)** e re-ranking por cross-encoder; e construir um conjunto de validação com julgamentos humanos de relevância para medir `Precision@k` e `nDCG@k`.
         """.strip()
     )
 

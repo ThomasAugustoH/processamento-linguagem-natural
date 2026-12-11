@@ -370,10 +370,11 @@ Candidate games:
                     f"Perfil do título: {developer} ({year or 'ano N/D'}) e {rating_context}."
                 )
 
+            catalog_size = int(game.get("catalog_size") or pool_size)
             caveats: list[str] = []
             if sim < 0.35:
                 caveats.append(
-                    f"A similaridade absoluta ({sim:.3f}) é moderada/baixa, sugerindo correspondência parcial dentro do catálogo de 198 jogos."
+                    f"A similaridade absoluta ({sim:.3f}) é moderada/baixa, sugerindo correspondência parcial dentro do catálogo de {catalog_size} jogos."
                 )
             if rank > 1 and delta_first >= 0.04:
                 caveats.append(
